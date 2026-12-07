@@ -15,6 +15,7 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
 
 final class DownloadUtilsImpl {
     private DownloadUtilsImpl() { }
@@ -31,6 +32,7 @@ final class DownloadUtilsImpl {
             HttpURLConnection hcon = (HttpURLConnection) con;
             hcon.setRequestProperty("User-Agent", "MinecraftForge-Utils");
             hcon.setRequestProperty("Accept", "application/json");
+            hcon.setRequestProperty("Accept-Encoding", "gzip");
             hcon.setInstanceFollowRedirects(false);
         }
 
@@ -77,7 +79,8 @@ final class DownloadUtilsImpl {
         }
 
         final URLConnection connection = con;
-        return connection.getInputStream();
+        boolean isGzipEncoded = "gzip".equals(connection.getHeaderField("Content-Encoding"));
+        return isGzipEncoded ? new GZIPInputStream(connection.getInputStream()) : connection.getInputStream();
     }
 
     static byte[] readInputStream(InputStream stream) throws IOException {

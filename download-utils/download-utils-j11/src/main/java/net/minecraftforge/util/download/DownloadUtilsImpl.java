@@ -15,6 +15,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.zip.GZIPInputStream;
 
 final class DownloadUtilsImpl {
     private DownloadUtilsImpl() { }
@@ -32,7 +33,8 @@ final class DownloadUtilsImpl {
         .newBuilder()
         .timeout(TIMEOUT)
         .header("User-Agent", "MinecraftForge-Utils")
-        .header("Accept", "application/json");
+        .header("Accept", "application/json")
+        .header("Accept-Encoding", "gzip");
 
     static InputStream connect(String address) throws IOException, InterruptedException {
         URI uri;
@@ -84,7 +86,8 @@ final class DownloadUtilsImpl {
             }
         }
 
-        return con.body();
+        var isGzipEncoded = "gzip".equals(con.headers().firstValue("Content-Encoding").orElse(null));
+        return isGzipEncoded ? new GZIPInputStream(con.body()) : con.body();
     }
 
     static byte[] readInputStream(InputStream stream) throws IOException {
